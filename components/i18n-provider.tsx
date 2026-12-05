@@ -159,7 +159,7 @@ export function LanguageSwitcher({ compact=false }: { compact?: boolean }) {
   };
   return <div aria-label={t("lang.label")} className={"language-switcher relative grid grid-cols-3 items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1.5 " + (compact ? "w-[146px]" : "w-[194px]")} dir="ltr">
     <span aria-hidden="true" className="language-switcher-pill pointer-events-none absolute bottom-1.5 top-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-[#d4b273] shadow-[0_0_24px_rgba(212,178,115,.35)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)]" style={{transform:"translateX(calc("+index+" * (100% + 4px)))"}} />
-    {(["fr","en","ar"] as Locale[]).map(item=><button key={item} type="button" onClick={()=>choose(item)} aria-pressed={locale===item} className={"relative z-10 min-h-9 rounded-full px-2 text-[10px] font-black uppercase tracking-[.16em] transition " + (locale===item ? "text-[#11100e]" : "text-white/65 hover:text-white")}>{item==="ar" ? "العربية" : item.toUpperCase()}</button>)}
+    {(["fr","en","ar"] as Locale[]).map(item=><button key={item} type="button" onClick={()=>choose(item)} aria-label={item==="ar"?"العربية":item==="en"?"English":"Français"} title={item==="ar"?"العربية":item==="en"?"English":"Français"} aria-pressed={locale===item} className={"relative z-10 min-h-9 rounded-full px-2 text-[10px] font-black uppercase tracking-[.16em] transition " + (locale===item ? "text-[#11100e]" : "text-white/65 hover:text-white")}><span aria-hidden="true" className="text-lg leading-none">{item==="fr"?"🇫🇷":item==="en"?"🇬🇧":"🇸🇦"}</span><span className="sr-only">{item==="ar"?"العربية":item==="en"?"English":"Français"}</span></button>)}
   </div>;
 }
 export function useI18n() {
