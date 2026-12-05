@@ -146,21 +146,75 @@ export function I18nText({ fr, en, ar, className="" }: { fr:string; en:string; a
  const { locale }=useI18n();
  return <span className={className}>{locale==="ar"?ar:locale==="en"?en:fr}</span>;
 }
+function LanguageFlag({ locale }: { locale: Locale }) {
+  if (locale === "fr") {
+    return (
+      <svg viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+        <rect width="20" height="40" fill="#002654" />
+        <rect x="20" width="20" height="40" fill="#FFFFFF" />
+        <rect x="40" width="20" height="40" fill="#ED2939" />
+      </svg>
+    );
+  }
+
+  if (locale === "en") {
+    return (
+      <svg viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+        <rect width="60" height="40" fill="#012169" />
+        <path d="M0 0L60 40M60 0L0 40" stroke="#FFFFFF" strokeWidth="8" />
+        <path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" strokeWidth="3.2" />
+        <path d="M30 0V40M0 20H60" stroke="#FFFFFF" strokeWidth="13" />
+        <path d="M30 0V40M0 20H60" stroke="#C8102E" strokeWidth="7" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+      <rect width="60" height="40" fill="#006C35" />
+      <text x="30" y="13" textAnchor="middle" direction="rtl" fill="#FFFFFF" fontSize="7" fontWeight="700">لا إله إلا الله</text>
+      <text x="30" y="21" textAnchor="middle" direction="rtl" fill="#FFFFFF" fontSize="7" fontWeight="700">محمد رسول الله</text>
+      <path d="M13 28H47L43 31H18" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function LanguageSwitcher({ compact=false }: { compact?: boolean }) {
   const { locale, setLocale, t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
-  const index = ["fr","en","ar"].indexOf(locale);
-  const choose = (next:Locale) => {
-    if(next===locale)return;
+  const labels: Record<Locale, string> = { fr: "Français", en: "English", ar: "العربية" };
+
+  const choose = (next: Locale) => {
+    if (next === locale) return;
     setLocale(next);
-    const stripped = pathname.replace(/^\/(fr|en|ar)(?=\/|$)/,"") || "";
-    router.push("/"+next+stripped);
+    const stripped = pathname.replace(/^\\/(fr|en|ar)(?=\\/|$)/, "") || "";
+    router.push("/" + next + stripped, { scroll: false });
   };
-  return <div aria-label={t("lang.label")} className={"language-switcher relative grid grid-cols-3 items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1.5 " + (compact ? "w-[146px]" : "w-[194px]")} dir="ltr">
-    <span aria-hidden="true" className="language-switcher-pill pointer-events-none absolute bottom-1.5 top-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-[#d4b273] shadow-[0_0_24px_rgba(212,178,115,.35)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)]" style={{transform:"translateX(calc("+index+" * (100% + 4px)))"}} />
-    {(["fr","en","ar"] as Locale[]).map(item=><button key={item} type="button" onClick={()=>choose(item)} aria-label={item==="ar"?"العربية":item==="en"?"English":"Français"} title={item==="ar"?"العربية":item==="en"?"English":"Français"} aria-pressed={locale===item} className={"relative z-10 min-h-9 rounded-full px-2 text-[10px] font-black uppercase tracking-[.16em] transition " + (locale===item ? "text-[#11100e]" : "text-white/65 hover:text-white")}><span aria-hidden="true" className="text-lg leading-none">{item==="fr"?"🇫🇷":item==="en"?"🇬🇧":"🇸🇦"}</span><span className="sr-only">{item==="ar"?"العربية":item==="en"?"English":"Français"}</span></button>)}
-  </div>;
+
+  return (
+    <div
+      role="group"
+      aria-label={t("lang.label")}
+      className={"language-switcher" + (compact ? " language-switcher--compact" : "")}
+      dir="ltr"
+    >
+      {(["fr", "en", "ar"] as Locale[]).map((item) => (
+        <button
+          key={item}
+          type="button"
+          onClick={() => choose(item)}
+          aria-label={labels[item]}
+          title={labels[item]}
+          aria-pressed={locale === item}
+          className={"language-switcher__option" + (locale === item ? " is-active" : "")}
+        >
+          <span className="language-switcher__flag"><LanguageFlag locale={item} /></span>
+          <span className="sr-only">{labels[item]}</span>
+        </button>
+      ))}
+    </div>
+  );
 }
 export function useI18n() {
   const value = useContext(I18n);
@@ -171,7 +225,11 @@ export default function I18nProvider({ children, initialLocale="fr" }: { childre
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const setLocale = (next: Locale) => {
     setLocaleState(next);
-    window.localStorage.setItem("la_shish_locale", next);
+    try {
+      window.localStorage.setItem("la_shish_locale", next);
+    } catch {
+      // The locale route and in-memory state still work if storage is blocked.
+    }
     document.cookie = "la_shish_locale=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
   };
   useEffect(() => {
