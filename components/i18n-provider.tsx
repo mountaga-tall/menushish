@@ -188,7 +188,7 @@ export function LanguageSwitcher({ compact=false }: { compact?: boolean }) {
   const choose = (next: Locale) => {
     if (next === locale) return;
     setLocale(next);
-    const stripped = pathname.replace(/^\\/(fr|en|ar)(?=\\/|$)/, "") || "";
+    const stripped = pathname.replace(/^\/(fr|en|ar)(?=\/|$)/, "") || "";
     router.push("/" + next + stripped, { scroll: false });
   };
 
